@@ -81,7 +81,7 @@ case "$cmd" in
     timeout=180
     while [[ $# -gt 0 ]]; do case "$1" in --timeout) timeout="$2"; shift 2 ;; *) die "unknown option $1" ;; esac; done
     me="$(api getMe)"; user="$(jq -r .username <<<"$me")"
-    code="$(LC_ALL=C tr -dc 'a-z0-9' </dev/urandom | head -c 16)"
+    code="$(python3 -c 'import secrets; print(secrets.token_hex(8))')"
     url="https://t.me/$user?start=$code"
     echo "Open this link in Telegram and press Start: $url"
     open "$url" 2>/dev/null || true
