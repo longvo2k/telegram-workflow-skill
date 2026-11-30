@@ -54,6 +54,7 @@ it reports:
 | Send text | `telegram.sh send "text"`, `send --file note.txt`, or `… \| telegram.sh send -` |
 | Formatting | add `--html` (`<b> <i> <u> <s> <code> <pre> <a href="">`; escape `<`, `>`, `&` in plain parts) |
 | Quiet (no sound) | add `--silent` |
+| No link preview card | add `--no-preview` |
 | Reply to a message | add `--reply MSG_ID` |
 | Send a file | `telegram.sh upload path [--caption "text"]` (max 50 MB) |
 | Send an image to view | `telegram.sh upload shot.png --photo [--caption "text"]` |

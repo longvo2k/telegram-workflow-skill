@@ -8,7 +8,7 @@
 #   telegram.sh doctor                     Check tools, token, webhook and the linked chat
 #
 # Write (messages only ever go to the linked chat)
-#   telegram.sh send TEXT|--file F|- [--html] [--silent] [--reply MSG_ID]
+#   telegram.sh send TEXT|--file F|- [--html] [--silent] [--no-preview] [--reply MSG_ID]
 #                                          Plain text by default; long text is split into several messages
 #   telegram.sh upload FILE [--caption TEXT] [--photo] [--reply MSG_ID]
 #                                          Send a file (as a document; --photo for a compressed image)
@@ -139,12 +139,13 @@ case "$cmd" in
 
   # ---------------- write ----------------
   send)
-    [[ $# -gt 0 ]] || die "usage: send TEXT|--file F|- [--html] [--silent] [--reply MSG_ID]"
+    [[ $# -gt 0 ]] || die "usage: send TEXT|--file F|- [--html] [--silent] [--no-preview] [--reply MSG_ID]"
     read_text_arg "$@"; shift "$SHIFT"
-    mode=""; silent=false; reply=""
+    mode=""; silent=false; reply=""; nopreview=false
     while [[ $# -gt 0 ]]; do case "$1" in
       --html) mode=HTML; shift ;;
       --silent) silent=true; shift ;;
+      --no-preview) nopreview=true; shift ;;
       --reply) reply="$2"; shift 2 ;;
       *) die "unknown option $1" ;;
     esac; done
@@ -155,9 +156,10 @@ case "$cmd" in
     cid="$(chat_id)"
     for i in $(seq 0 $((n - 1))); do
       body="$(jq -nc --arg c "$cid" --argjson chunks "$chunks" --argjson i "$i" --arg m "$mode" \
-        --argjson s "$silent" --arg r "$reply" '
+        --argjson s "$silent" --arg r "$reply" --argjson np "$nopreview" '
         {chat_id: $c, text: $chunks[$i], disable_notification: $s}
         + (if $m != "" then {parse_mode: $m} else {} end)
+        + (if $np then {link_preview_options: {is_disabled: true}} else {} end)
         + (if $r != "" and $i == 0 then {reply_parameters: {message_id: ($r | tonumber)}} else {} end)')"
       res="$(api sendMessage "$body")"
       echo "sent #$(jq -r .message_id <<<"$res")$( [[ $n -gt 1 ]] && echo " (part $((i + 1))/$n)")"
